@@ -59,3 +59,35 @@
     font-size: 14px;
     color: #333;
   }
+
+  .falling-hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1000;
+  }
+
+  .falling-heart {
+    position: absolute;
+    top: -10vh;
+    color: #e43b3b;
+    opacity: 0;
+    animation-name: heart-fall;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  @keyframes heart-fall {
+    0% {
+      transform: translateY(-10vh) translateX(0) rotate(0deg);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(110vh) translateX(var(--drift)) rotate(25deg);
+      opacity: 0;
+    }
+  }

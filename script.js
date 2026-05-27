@@ -12,21 +12,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  const yesLinks = document.querySelectorAll('a[href="yes.html"]');
-  if (yesLinks.length > 0) {
-    yesLinks.forEach(function (link) {
-      link.addEventListener("click", function (e) {
-        try {
-          sessionStorage.setItem("playMaya", "1");
-        } catch (err) {
-          // Ignore storage errors and continue.
-        }
-        e.preventDefault();
-        window.location.href = link.getAttribute("href");
-      });
-    });
-  }
-
   let yesAudio = null;
   let yesAudioLoaded = false;
   const yesAudioSrc = "./audio/maya01.mp3";
@@ -63,43 +48,41 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  function primeYesAudioStart() {
-    let started = false;
+  let heartsActive = false;
+  let heartsTimer = null;
 
-    const tryStart = async function () {
-      if (started) return;
-      const ok = await startYesAudio();
-      if (ok) {
-        started = true;
-        removeListeners();
-      }
+  function startFallingHearts() {
+    if (heartsActive) return;
+    heartsActive = true;
+
+    const layer = document.createElement("div");
+    layer.className = "falling-hearts";
+    document.body.appendChild(layer);
+
+    const spawnHeart = function () {
+      const heart = document.createElement("div");
+      heart.className = "falling-heart";
+      heart.textContent = "❤";
+
+      const size = 12 + Math.random() * 18;
+      const left = Math.random() * 100;
+      const duration = 4 + Math.random() * 3;
+      const drift = (Math.random() * 2 - 1) * 40;
+
+      heart.style.left = left + "vw";
+      heart.style.fontSize = size + "px";
+      heart.style.animationDuration = duration + "s";
+      heart.style.setProperty("--drift", drift + "px");
+
+      layer.appendChild(heart);
+      heart.addEventListener("animationend", function () {
+        heart.remove();
+      });
+
     };
 
-    const removeListeners = function () {
-      document.removeEventListener("click", tryStart);
-      document.removeEventListener("touchstart", tryStart);
-      document.removeEventListener("pointerdown", tryStart);
-      document.removeEventListener("keydown", tryStart);
-
-      const heart = document.getElementById("start-audio");
-      if (heart) {
-        heart.removeEventListener("click", tryStart);
-        heart.removeEventListener("touchstart", tryStart);
-      }
-    };
-
-    document.addEventListener("click", tryStart);
-    document.addEventListener("touchstart", tryStart, { passive: true });
-    document.addEventListener("pointerdown", tryStart);
-    document.addEventListener("keydown", tryStart);
-
-    const heart = document.getElementById("start-audio");
-    if (heart) {
-      heart.addEventListener("click", tryStart);
-      heart.addEventListener("touchstart", tryStart, { passive: true });
-    }
-
-    startYesAudio().catch(function () {});
+    heartsTimer = setInterval(spawnHeart, 180);
+    spawnHeart();
   }
 
   const isYesPage =
@@ -107,18 +90,18 @@ document.addEventListener("DOMContentLoaded", function () {
     window.location.pathname.toLowerCase().endsWith("\\yes.html");
 
   if (isYesPage) {
-    try {
-      sessionStorage.removeItem("playMaya");
-    } catch (err) {
-      // Ignore storage errors.
+    const heart = document.getElementById("start-audio");
+    if (heart) {
+      let started = false;
+      const onHeartClick = async function () {
+        if (started) return;
+        started = true;
+        await startYesAudio();
+        startFallingHearts();
+      };
+
+      heart.addEventListener("click", onHeartClick);
+      heart.addEventListener("touchstart", onHeartClick, { passive: true });
     }
-    primeYesAudioStart();
-  } else if (sessionStorage.getItem("playMaya") === "1") {
-    try {
-      sessionStorage.removeItem("playMaya");
-    } catch (err) {
-      // Ignore storage errors.
-    }
-    primeYesAudioStart();
   }
 });
