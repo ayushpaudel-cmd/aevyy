@@ -85,23 +85,17 @@ document.addEventListener("DOMContentLoaded", function () {
     spawnHeart();
   }
 
-  const isYesPage =
-    window.location.pathname.toLowerCase().endsWith("/yes.html") ||
-    window.location.pathname.toLowerCase().endsWith("\\yes.html");
+  const heart = document.getElementById("start-audio");
+  if (heart) {
+    let started = false;
+    const onHeartClick = async function () {
+      if (started) return;
+      started = true;
+      await startYesAudio();
+      startFallingHearts();
+    };
 
-  if (isYesPage) {
-    const heart = document.getElementById("start-audio");
-    if (heart) {
-      let started = false;
-      const onHeartClick = async function () {
-        if (started) return;
-        started = true;
-        await startYesAudio();
-        startFallingHearts();
-      };
-
-      heart.addEventListener("click", onHeartClick);
-      heart.addEventListener("touchstart", onHeartClick, { passive: true });
-    }
+    heart.addEventListener("click", onHeartClick);
+    heart.addEventListener("touchstart", onHeartClick, { passive: true });
   }
 });
